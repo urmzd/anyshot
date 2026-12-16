@@ -1,6 +1,8 @@
 [package]
 name = "anyshot"
 description = "Take a shot of anything: screenshots and GIFs of web apps, terminals and desktops for READMEs and pull requests"
+keywords = ["screenshot", "gif", "terminal", "readme", "demo"]
+categories = ["command-line-utilities", "multimedia::images", "development-tools"]
 version = "0.25.0"
 edition.workspace = true
 license.workspace = true
