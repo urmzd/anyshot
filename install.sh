@@ -1,16 +1,19 @@
 #!/bin/sh
-# install.sh — Installs the teasr binary from GitHub releases.
+# install.sh — Installs the anyshot binary from GitHub releases.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/urmzd/teasr/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh | sh
 #
 # Environment variables:
-#   TEASR_VERSION     — version to install (e.g. "v1.0.0"); defaults to latest
-#   TEASR_INSTALL_DIR — installation directory; defaults to $HOME/.local/bin
+#   ANYSHOT_VERSION     — version to install (e.g. "v1.0.0"); defaults to latest
+#   ANYSHOT_INSTALL_DIR — installation directory; defaults to $HOME/.local/bin
 
 set -eu
 
-REPO="urmzd/teasr"
+REPO="urmzd/anyshot"
+# The pre-rename TEASR_VERSION and TEASR_INSTALL_DIR still work.
+ANYSHOT_VERSION="${ANYSHOT_VERSION:-${TEASR_VERSION:-}}"
+ANYSHOT_INSTALL_DIR="${ANYSHOT_INSTALL_DIR:-${TEASR_INSTALL_DIR:-}}"
 
 # curl with optional auth — uses GH_TOKEN or GITHUB_TOKEN if set.
 gh_curl() {
@@ -49,8 +52,8 @@ main() {
             ;;
     esac
 
-    if [ -n "${TEASR_VERSION:-}" ]; then
-        tag="$TEASR_VERSION"
+    if [ -n "${ANYSHOT_VERSION:-}" ]; then
+        tag="$ANYSHOT_VERSION"
     else
         tag=$(gh_curl "https://api.github.com/repos/$REPO/releases/latest" \
             | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p')
@@ -59,18 +62,29 @@ main() {
         fi
     fi
 
-    artifact="teasr-${target}"
+    artifact="anyshot-${target}"
     url="https://github.com/$REPO/releases/download/${tag}/${artifact}"
 
-    install_dir="${TEASR_INSTALL_DIR:-$HOME/.local/bin}"
+    install_dir="${ANYSHOT_INSTALL_DIR:-$HOME/.local/bin}"
     mkdir -p "$install_dir"
 
-    echo "Downloading teasr $tag for $target..."
-    gh_curl "$url" -o "$install_dir/teasr"
+    echo "Downloading anyshot $tag for $target..."
+    if ! gh_curl "$url" -o "$install_dir/anyshot"; then
+        # Tags from before the rename only carry teasr-<target>.
+        legacy="https://github.com/$REPO/releases/download/${tag}/teasr-${target}"
+        gh_curl "$legacy" -o "$install_dir/anyshot" || err "Failed to download $url"
+    fi
 
-    chmod +x "$install_dir/teasr"
+    chmod +x "$install_dir/anyshot"
 
-    echo "Installed teasr to $install_dir/teasr"
+    echo "Installed anyshot to $install_dir/anyshot"
+
+    # Point a pre-rename teasr binary here at anyshot, so scripts that still
+    # call teasr run the current version.
+    if [ -e "$install_dir/teasr" ] || [ -L "$install_dir/teasr" ]; then
+        ln -sf anyshot "$install_dir/teasr"
+        echo "Linked $install_dir/teasr to anyshot"
+    fi
 
     case ":$PATH:" in
         *":$install_dir:"*) ;;
@@ -98,14 +112,14 @@ add_to_path() {
         if ! grep -q "$install_dir" "$profile" 2>/dev/null; then
             mkdir -p "$(dirname "$profile")"
             echo "" >> "$profile"
-            echo "# Added by teasr installer" >> "$profile"
+            echo "# Added by anyshot installer" >> "$profile"
             echo "set -Ux fish_user_paths $install_dir \$fish_user_paths" >> "$profile"
             echo "Added $install_dir to $profile"
             echo "Restart your shell or run: source $profile"
         fi
     elif [ -n "$profile" ] && ! grep -q "$install_dir" "$profile" 2>/dev/null; then
         echo "" >> "$profile"
-        echo "# Added by teasr installer" >> "$profile"
+        echo "# Added by anyshot installer" >> "$profile"
         echo "export PATH=\"$install_dir:\$PATH\"" >> "$profile"
         echo "Added $install_dir to $profile"
         echo "Restart your shell or run: source $profile"

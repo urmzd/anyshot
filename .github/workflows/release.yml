@@ -110,27 +110,27 @@ jobs:
       - name: Build
         run: |
           if [ "${{ matrix.cross }}" = "true" ]; then
-            cross build --release --target ${{ matrix.target }} -p teasr
+            cross build --release --target ${{ matrix.target }} -p anyshot
           else
-            cargo build --release --target ${{ matrix.target }} -p teasr
+            cargo build --release --target ${{ matrix.target }} -p anyshot
           fi
         shell: bash
 
       - name: Prepare artifact
         run: |
-          if [ -f "target/${{ matrix.target }}/release/teasr.exe" ]; then
-            cp "target/${{ matrix.target }}/release/teasr.exe" "teasr-${{ matrix.target }}.exe"
+          if [ -f "target/${{ matrix.target }}/release/anyshot.exe" ]; then
+            cp "target/${{ matrix.target }}/release/anyshot.exe" "anyshot-${{ matrix.target }}.exe"
           else
-            cp "target/${{ matrix.target }}/release/teasr" "teasr-${{ matrix.target }}"
-            chmod +x "teasr-${{ matrix.target }}"
+            cp "target/${{ matrix.target }}/release/anyshot" "anyshot-${{ matrix.target }}"
+            chmod +x "anyshot-${{ matrix.target }}"
           fi
         shell: bash
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: teasr-${{ matrix.target }}
-          path: teasr-${{ matrix.target }}*
+          name: anyshot-${{ matrix.target }}
+          path: anyshot-${{ matrix.target }}*
 
   release:
     environment: release
@@ -172,10 +172,15 @@ jobs:
       - name: Prepare release assets
         run: |
           mkdir -p release-assets
-          for dir in artifacts/teasr-*/; do
+          for dir in artifacts/anyshot-*/; do
             cp "$dir"/* release-assets/
           done
-          chmod +x release-assets/teasr-*[!e]
+          # Bridge for installs from before the rename: their self-update
+          # downloads teasr-<target>. Drop after two releases.
+          for f in release-assets/anyshot-*; do
+            cp "$f" "release-assets/teasr-${f#release-assets/anyshot-}"
+          done
+          chmod +x release-assets/anyshot-*[!e] release-assets/teasr-*[!e]
           ls -la release-assets/
 
       - name: Authenticate with crates.io

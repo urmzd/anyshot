@@ -5,13 +5,13 @@ init:
     sr init
 
 install:
-    cargo install --path crates/teasr-cli
+    cargo install --path crates/anyshot-cli
 
 build:
     cargo build --workspace
 
 run *ARGS:
-    cargo run -p teasr-cli -- {{ARGS}}
+    cargo run -p anyshot-cli -- {{ARGS}}
 
 test:
     cargo test --workspace
@@ -26,8 +26,8 @@ check-fmt:
     cargo fmt --all -- --check
 
 publish:
-    cargo publish -p teasr-core --dry-run
-    cargo publish -p teasr-cli --dry-run
+    cargo publish -p anyshot-core --dry-run
+    cargo publish -p anyshot-cli --dry-run
 
 check: check-fmt lint test
 

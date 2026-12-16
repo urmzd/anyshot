@@ -59,12 +59,19 @@ channels:
 packages:
   - path: .
     version_files:
-      - crates/teasr-core/Cargo.toml
-      - crates/teasr-cli/Cargo.toml
+      - crates/anyshot-core/Cargo.toml
+      - crates/anyshot-cli/Cargo.toml
       - Cargo.toml
     stage_files:
       - Cargo.lock
     artifacts:
+      - release-assets/anyshot-x86_64-unknown-linux-gnu
+      - release-assets/anyshot-aarch64-unknown-linux-gnu
+      - release-assets/anyshot-x86_64-apple-darwin
+      - release-assets/anyshot-aarch64-apple-darwin
+      - release-assets/anyshot-x86_64-pc-windows-msvc.exe
+      - release-assets/anyshot-aarch64-pc-windows-msvc.exe
+      # Bridge for pre-rename self-updates. Drop after two releases.
       - release-assets/teasr-x86_64-unknown-linux-gnu
       - release-assets/teasr-aarch64-unknown-linux-gnu
       - release-assets/teasr-x86_64-apple-darwin
