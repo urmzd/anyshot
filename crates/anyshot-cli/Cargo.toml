@@ -1,6 +1,6 @@
 [package]
 name = "anyshot"
-description = "CLI for anyshot screenshot tool"
+description = "Take a shot of anything: screenshots and GIFs of web apps, terminals and desktops for READMEs and pull requests"
 version = "0.25.0"
 edition.workspace = true
 license.workspace = true
