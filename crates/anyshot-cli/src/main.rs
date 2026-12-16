@@ -214,7 +214,7 @@ fn warn_if_invoked_by_old_name() {
         .and_then(|p| p.file_stem().map(|s| s.to_string_lossy().into_owned()));
     if invoked.as_deref() == Some("teasr") {
         eprintln!(
-            "note: teasr is now anyshot. Install it with: curl -fsSL https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh | sh"
+            "note: teasr is now anyshot. Run anyshot instead. If it is not installed: curl -fsSL https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh | sh"
         );
     }
 }

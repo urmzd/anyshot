@@ -97,9 +97,34 @@ pub fn mcp_server() -> Value {
     json!({ "mcpServers": { NAME: { "command": NAME, "args": ["mcp", "serve"] } } })
 }
 
+/// True when the installed `teasr` skill is the one a teasr bootstrap wrote.
+fn legacy_skill_installed() -> bool {
+    home()
+        .ok()
+        .map(|h| h.join(".agents/skills").join(LEGACY_NAME).join("SKILL.md"))
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .is_some_and(|s| s.starts_with("---\nname: teasr\n"))
+}
+
+/// The command tools should start for the MCP server: `anyshot` when it is on
+/// PATH, otherwise this binary's full path. A copy reached as `teasr`, for
+/// example after an old self-update, then still registers a server that runs.
+fn mcp_command() -> String {
+    let on_path = Command::new(NAME)
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    if on_path {
+        return NAME.to_string();
+    }
+    std::env::current_exe()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_else(|_| NAME.to_string())
+}
+
 /// The resource manager on PATH: anycontext, or agentspec, its name before
 /// the rename.
-fn context_cli() -> Option<&'static str> {
+pub fn context_cli() -> Option<&'static str> {
     ["anycontext", "agentspec"].into_iter().find(|cli| {
         Command::new(cli)
             .arg("--version")
@@ -173,21 +198,23 @@ pub fn bootstrap(force: bool, dry_run: bool) -> Result<Report> {
         write_skill(&source)?;
     }
 
+    let command = mcp_command();
     let skill = if let Some(cli) = cli {
-        // Retire what a teasr bootstrap registered before the rename. A
-        // missing skill or server is not a failure.
+        // Retire what a teasr bootstrap registered before the rename: the
+        // `teasr` skill and MCP server. A real failure stays visible, and
+        // the marker folder is kept so the next run tries again.
         let legacy = legacy_data_dir()?;
-        if legacy.is_dir() {
-            for args in [
-                ["manage", "remove", LEGACY_NAME].as_slice(),
-                ["mcp", "remove", LEGACY_NAME].as_slice(),
-            ] {
-                run(&mut steps, dry_run, cli, args);
-                if let Some(step) = steps.last_mut() {
-                    step.ok = true;
-                }
+        let legacy_skill = legacy_skill_installed();
+        if legacy.is_dir() || legacy_skill {
+            if legacy_skill {
+                run(&mut steps, dry_run, cli, &["manage", "remove", LEGACY_NAME]);
             }
-            if !dry_run {
+            // A server that was never registered is nothing to remove.
+            run(&mut steps, dry_run, cli, &["mcp", "remove", LEGACY_NAME]);
+            if let Some(step) = steps.last_mut() {
+                step.ok = true;
+            }
+            if !dry_run && !legacy_skill_installed() && legacy.is_dir() {
                 std::fs::remove_dir_all(&legacy)
                     .with_context(|| format!("failed to remove {}", legacy.display()))?;
             }
@@ -213,7 +240,15 @@ pub fn bootstrap(force: bool, dry_run: bool) -> Result<Report> {
             &mut steps,
             dry_run,
             cli,
-            &["mcp", "add", NAME, "--command", NAME, "--args", "mcp serve"],
+            &[
+                "mcp",
+                "add",
+                NAME,
+                "--command",
+                &command,
+                "--args",
+                "mcp serve",
+            ],
         );
         if dry_run || installed_skill_is_current() {
             SkillState::Installed

@@ -119,10 +119,13 @@ fn skill() -> Check {
 }
 
 fn mcp() -> Check {
-    let listed = Command::new("anycontext")
-        .args(["mcp", "list", "--format", "json"])
-        .output()
-        .ok()
+    let listed = crate::bootstrap::context_cli()
+        .and_then(|cli| {
+            Command::new(cli)
+                .args(["mcp", "list", "--format", "json"])
+                .output()
+                .ok()
+        })
         .filter(|o| o.status.success())
         .and_then(|o| serde_json::from_slice::<serde_json::Value>(&o.stdout).ok());
     check(
