@@ -2,17 +2,17 @@
 
 ## Project Overview
 
-**teasr** is a Rust CLI tool that automatically captures screenshots and GIFs from web apps, desktop environments, and terminal output. It's a single-binary tool configured via TOML, built as a Cargo workspace with two crates.
+**anyshot** is a Rust CLI tool that automatically captures screenshots and GIFs from web apps, desktop environments, and terminal output. It's a single-binary tool configured via TOML, built as a Cargo workspace with two crates.
 
 ### Workspace Structure
 
 ```
 crates/
-  teasr-cli/   # Binary crate — CLI entry point (clap)
-  teasr-core/  # Library crate — orchestration, config, capture, conversion, and ANSI→SVG→PNG terminal rendering (term_render module)
+  anyshot-cli/   # Binary crate — CLI entry point (clap)
+  anyshot-core/  # Library crate — orchestration, config, capture, conversion, and ANSI→SVG→PNG terminal rendering (term_render module)
 ```
 
-### Key Modules (teasr-core)
+### Key Modules (anyshot-core)
 
 - `orchestrator.rs` — main run loop, iterates scenes, dispatches captures
 - `config.rs` — TOML parsing and config file auto-discovery
@@ -27,19 +27,19 @@ crates/
 
 - Install Rust toolchain: `rustup default stable && rustup component add clippy`
 - Build all crates: `cargo build --workspace`
-- Run the CLI: `cargo run -p teasr-cli -- [args]`
+- Run the CLI: `cargo run -p anyshot-cli -- [args]`
 
 ## Development Workflow
 
-- The entry point is `crates/teasr-cli/src/main.rs`
-- `crates/teasr-cli/src/mcp.rs` is the `teasr mcp serve` server: JSON-RPC on stdio, one `capture` tool. Nothing but protocol messages may go to stdout
-- The tool schema is pinned by `crates/teasr-cli/tests/golden/mcp-tools.json`. After an intended schema change, regenerate it: `cargo run -p teasr -- mcp tools > crates/teasr-cli/tests/golden/mcp-tools.json`
-- The usage skill is `crates/teasr-cli/skills/teasr/SKILL.md`. It lives inside the crate because `bootstrap` embeds it and `cargo publish` packages only the crate directory. `skills/teasr` at the repo root is a link to it
-- `init` templates are in `crates/teasr-cli/templates/`; a test loads each one as a config
-- Config is loaded from `teasr.toml` (auto-discovered walking up from cwd)
+- The entry point is `crates/anyshot-cli/src/main.rs`
+- `crates/anyshot-cli/src/mcp.rs` is the `anyshot mcp serve` server: JSON-RPC on stdio, one `capture` tool. Nothing but protocol messages may go to stdout
+- The tool schema is pinned by `crates/anyshot-cli/tests/golden/mcp-tools.json`. After an intended schema change, regenerate it: `cargo run -p anyshot -- mcp tools > crates/anyshot-cli/tests/golden/mcp-tools.json`
+- The usage skill is `crates/anyshot-cli/skills/anyshot/SKILL.md`. It lives inside the crate because `bootstrap` embeds it and `cargo publish` packages only the crate directory. `skills/anyshot` at the repo root is a link to it
+- `init` templates are in `crates/anyshot-cli/templates/`; a test loads each one as a config
+- Config is loaded from `anyshot.toml` (auto-discovered walking up from cwd)
 - Web capture requires Chrome/Chromium installed on the system
-- Example config exists at `teasr.toml` in the repo root
-- Showcase config in `teasr.toml` captures this project's GitHub page, CLI help, Finder window, and file demo
+- Example config exists at `anyshot.toml` in the repo root
+- Showcase config in `anyshot.toml` captures this project's GitHub page, CLI help, Finder window, and file demo
 
 ## Testing
 
@@ -64,7 +64,7 @@ All tests and clippy must pass before merging. CI enforces this.
   2. `cargo clippy --workspace -- -D warnings`
   3. `cargo test --workspace`
 - Release pipeline (`.github/workflows/release.yml`) builds for 6 targets: Linux x64/ARM64, macOS x64/ARM64, Windows x64/ARM64
-- GitHub Action at `.github/actions/teasr/action.yml`
+- GitHub Action at `.github/actions/anyshot/action.yml`
 - Versioning via `urmzd/sr@v9` with config in `sr.yaml`
 
 ## Commit Convention
@@ -87,5 +87,5 @@ Follows conventional commits: `type(scope)?: description`
 ## Troubleshooting
 
 - **Web capture fails**: Ensure Chrome/Chromium is installed and accessible in PATH
-- **Server timeout**: Increase `server.timeout` in `teasr.toml` (default 10000ms)
+- **Server timeout**: Increase `server.timeout` in `anyshot.toml` (default 10000ms)
 - **Orphaned processes**: The `ManagedServer` drop impl sends SIGTERM then SIGKILL on Unix; if you Ctrl+C during development, child processes should still be cleaned up via process groups

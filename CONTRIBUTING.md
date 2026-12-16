@@ -9,8 +9,8 @@
 ## Getting Started
 
 ```bash
-git clone https://github.com/urmzd/teasr.git
-cd teasr
+git clone https://github.com/urmzd/anyshot.git
+cd anyshot
 cargo build --workspace
 ```
 
@@ -21,7 +21,7 @@ cargo build --workspace                          # compile all crates
 cargo test --workspace                           # run tests
 cargo fmt --all                                  # format code
 cargo clippy --workspace -- -D warnings          # lint
-cargo run -p teasr-cli -- --verbose              # run the CLI locally
+cargo run -p anyshot-cli -- --verbose              # run the CLI locally
 cargo insta review                               # update snapshot tests
 ```
 

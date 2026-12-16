@@ -1,21 +1,21 @@
 <p align="center">
-  <h1 align="center">teasr</h1>
+  <h1 align="center">anyshot</h1>
   <p align="center">
     Automated project showcase capture: screenshots and GIFs from web apps, desktop, and terminal. Single binary, no runtime dependencies.
     <br /><br />
-    <a href="https://github.com/urmzd/teasr/releases">Download</a>
+    <a href="https://github.com/urmzd/anyshot/releases">Download</a>
     &middot;
-    <a href="https://github.com/urmzd/teasr/issues">Report Bug</a>
+    <a href="https://github.com/urmzd/anyshot/issues">Report Bug</a>
     &middot;
-    <a href="https://github.com/urmzd/teasr/blob/main/action.yml">CI Integration</a>
+    <a href="https://github.com/urmzd/anyshot/blob/main/action.yml">CI Integration</a>
   </p>
 </p>
 
 <p align="center">
-  <a href="https://github.com/urmzd/teasr/actions/workflows/ci.yml"><img src="https://github.com/urmzd/teasr/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://crates.io/crates/teasr"><img src="https://img.shields.io/crates/v/teasr" alt="crates.io"></a>
+  <a href="https://github.com/urmzd/anyshot/actions/workflows/ci.yml"><img src="https://github.com/urmzd/anyshot/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://crates.io/crates/anyshot"><img src="https://img.shields.io/crates/v/anyshot" alt="crates.io"></a>
   &nbsp;
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/urmzd/teasr" alt="License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/urmzd/anyshot" alt="License"></a>
 </p>
 
 ## Showcase
@@ -41,7 +41,7 @@
 
 ## Contents
 
-- [Why teasr](#why-teasr)
+- [Why anyshot](#why-anyshot)
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Capture Modes](#capture-modes)
@@ -54,14 +54,14 @@
 - [Agent Skill](#agent-skill)
 - [License](#license)
 
-## Why teasr
+## Why anyshot
 
-| | teasr | Node/Playwright approach |
+| | anyshot | Node/Playwright approach |
 |---|---|---|
 | Runtime | Single binary | Node.js + npm install |
 | Terminal render | Built-in (ANSI → SVG → PNG) | External tools |
 | GIF encoding | gifski (pure Rust) | FFmpeg or ImageMagick |
-| Config | `teasr.toml` | JS/TS config file |
+| Config | `anyshot.toml` | JS/TS config file |
 | Server cleanup | Process group kill | Manual or best-effort |
 
 ## Installation
@@ -69,13 +69,13 @@
 **Shell installer (recommended):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/urmzd/teasr/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh | sh
 ```
 
 **Cargo:**
 
 ```bash
-cargo install teasr-cli
+cargo install anyshot-cli
 ```
 
 **GitHub Action:** see [CI Integration](#ci-integration) below.
@@ -85,13 +85,13 @@ cargo install teasr-cli
 Write a starter config and run it:
 
 ```bash
-teasr init          # writes teasr.toml (a terminal recording; needs no browser)
-teasr run           # writes ./showcase/demo.gif and demo.png
+anyshot init          # writes anyshot.toml (a terminal recording; needs no browser)
+anyshot run           # writes ./showcase/demo.gif and demo.png
 ```
 
-`teasr init --list` shows the other templates: `teasr init web`, `teasr init markdown`. `teasr doctor` checks that Chrome is installed for web scenes.
+`anyshot init --list` shows the other templates: `anyshot init web`, `anyshot init markdown`. `anyshot doctor` checks that Chrome is installed for web scenes.
 
-Or create `teasr.toml` in your project root by hand:
+Or create `anyshot.toml` in your project root by hand:
 
 ```toml
 [server]
@@ -129,7 +129,7 @@ formats = [{ output_type = "gif" }, { output_type = "png" }]
 
 [[scenes.interactions]]
 type = "type"
-text = "teasr --help"
+text = "anyshot --help"
 speed = 50
 
 [[scenes.interactions]]
@@ -144,7 +144,7 @@ duration = 2000
 Then run:
 
 ```bash
-teasr run
+anyshot run
 ```
 
 Output files are written to `./showcase/`.
@@ -421,7 +421,7 @@ How each mechanism applies:
 
 ```toml
 [output]
-dir = "./showcase"       # default: "./teasr-output"
+dir = "./showcase"       # default: "./anyshot-output"
 formats = [{ output_type = "png" }]  # default: [{ output_type = "png" }]. Options: "png", "gif", "mp4"
 ```
 
@@ -437,7 +437,7 @@ color_scheme = "dark"    # default: unset. Emulated prefers-color-scheme for web
                          # "light" or "dark". A scene's own color_scheme wins.
 ```
 
-Without `color_scheme`, headless Chrome reports the color scheme of the machine it runs on, so the same config can produce light captures in CI and dark ones on a laptop. Set it to make captures the same everywhere. To capture both schemes from one config, run it twice: `teasr run --color-scheme light -o showcase/light` and `teasr run --color-scheme dark -o showcase/dark`.
+Without `color_scheme`, headless Chrome reports the color scheme of the machine it runs on, so the same config can produce light captures in CI and dark ones on a laptop. Set it to make captures the same everywhere. To capture both schemes from one config, run it twice: `anyshot run --color-scheme light -o showcase/light` and `anyshot run --color-scheme dark -o showcase/dark`.
 
 The default `type` interaction speed is `80 ms` per character with ±20 % jitter, which reads as fast human typing rather than a uniform stream. Override per interaction with `speed = <ms>` for a fixed cadence.
 
@@ -445,22 +445,22 @@ The default `type` interaction speed is `80 ms` per character with ±20 % jitter
 
 Each `[[scenes]]` entry is one of the three types described above. The `type` field is required and must be `"web"`, `"terminal"`, or `"screen"`.
 
-Config file discovery walks up from the current directory to the filesystem root, so running `teasr` from any subdirectory of your project will find `teasr.toml` at the root.
+Config file discovery walks up from the current directory to the filesystem root, so running `anyshot` from any subdirectory of your project will find `anyshot.toml` at the root.
 
 ## CLI Reference
 
 ```
-teasr [COMMAND]
+anyshot [COMMAND]
 
 Commands:
-  init         Write a starter teasr.toml in the current directory
-  run          Run capture scenes from teasr.toml (alias: `showme`)
-  fonts        List the fonts teasr can install, or install one by name
-  doctor       Check that teasr can work on this machine
+  init         Write a starter anyshot.toml in the current directory
+  run          Run capture scenes from anyshot.toml (alias: `showme`)
+  fonts        List the fonts anyshot can install, or install one by name
+  doctor       Check that anyshot can work on this machine
   bootstrap    Install the bundled agent skill and register the MCP server
-  mcp          Serve teasr to agents over MCP
+  mcp          Serve anyshot to agents over MCP
   completions  Print shell completions on stdout
-  update       Self-update teasr to the latest release
+  update       Self-update anyshot to the latest release
   version      Print the current version
   help         Print this message or the help of the given subcommand(s)
 
@@ -470,13 +470,13 @@ Options:
   -V, --version          Print version
 ```
 
-### `teasr run`
+### `anyshot run`
 
 ```
-teasr run [OPTIONS]
+anyshot run [OPTIONS]
 
 Options:
-  -c, --config <PATH>          Path to teasr.toml (default: auto-discover)
+  -c, --config <PATH>          Path to anyshot.toml (default: auto-discover)
   -o, --output <DIR>           Output directory (overrides config)
       --formats <FMT,...>      Output formats: png, gif, mp4 (overrides config)
       --verbose                Enable debug logging
@@ -499,7 +499,7 @@ Options:
 `--format json` prints one JSON document on stdout when the run ends. Progress and logs stay on stderr. Use it when a script or an agent needs the output paths, or needs to know which scenes failed.
 
 ```bash
-teasr run --format json
+anyshot run --format json
 ```
 
 ```json
@@ -535,15 +535,15 @@ Paths are absolute. `error` is present only on a failed scene. The exit code is 
 
 | Command | Does |
 |---------|------|
-| `teasr init [TEMPLATE]` | Writes `teasr.toml`. Templates: `terminal` (default), `web`, `markdown`. `--list` shows them. It keeps an existing file unless `--force` is set |
-| `teasr doctor` | Checks Chrome, the font the config asks for, the config file, the installed agent skill and the MCP registration. Prints the fix for each failed check. Exits 1 when Chrome is missing |
-| `teasr fonts [NAME]` | Lists the fonts teasr can install, or installs one |
-| `teasr bootstrap` | Installs the agent skill and registers the MCP server. See [Agent Skill](#agent-skill) |
-| `teasr completions <SHELL>` | Prints completions for `bash`, `zsh`, `fish`, `elvish` or `powershell` |
-| `teasr update` | Replaces the binary with the latest release |
-| `teasr version` | Prints `teasr v<version>` |
+| `anyshot init [TEMPLATE]` | Writes `anyshot.toml`. Templates: `terminal` (default), `web`, `markdown`. `--list` shows them. It keeps an existing file unless `--force` is set |
+| `anyshot doctor` | Checks Chrome, the font the config asks for, the config file, the installed agent skill and the MCP registration. Prints the fix for each failed check. Exits 1 when Chrome is missing |
+| `anyshot fonts [NAME]` | Lists the fonts anyshot can install, or installs one |
+| `anyshot bootstrap` | Installs the agent skill and registers the MCP server. See [Agent Skill](#agent-skill) |
+| `anyshot completions <SHELL>` | Prints completions for `bash`, `zsh`, `fish`, `elvish` or `powershell` |
+| `anyshot update` | Replaces the binary with the latest release |
+| `anyshot version` | Prints `anyshot v<version>` |
 
-Every command accepts `--format json` and then prints one JSON document on stdout. `teasr setup` is the old name of `fonts` and `doctor`; it still works in this release.
+Every command accepts `--format json` and then prints one JSON document on stdout. `anyshot setup` is the old name of `fonts` and `doctor`; it still works in this release.
 
 ## Output Formats
 
@@ -555,38 +555,38 @@ Every command accepts `--format json` and then prints one JSON document on stdou
 
 ## MCP Server
 
-`teasr mcp serve` serves one tool, `capture`, over the Model Context Protocol on stdio. An agent sends scenes and gets back the files written, so it can produce a screenshot or a GIF without a `teasr.toml`.
+`anyshot mcp serve` serves one tool, `capture`, over the Model Context Protocol on stdio. An agent sends scenes and gets back the files written, so it can produce a screenshot or a GIF without a `anyshot.toml`.
 
 ```bash
-teasr mcp serve --root ./site --output ./captures
+anyshot mcp serve --root ./site --output ./captures
 ```
 
 ```
-teasr mcp serve [OPTIONS]
+anyshot mcp serve [OPTIONS]
 
 Options:
       --allow <ALLOW>      Scene types a caller may run (comma-separated: web,terminal,screen) [default: web]
       --root <ROOT>        Local files a web scene loads must be inside this directory [default: .]
-  -o, --output <OUTPUT>    Each call writes to a new directory under this one [default: ./teasr-output]
+  -o, --output <OUTPUT>    Each call writes to a new directory under this one [default: ./anyshot-output]
       --timeout <TIMEOUT>  Time limit for one capture call in milliseconds [default: 60000]
       --verbose            Enable verbose logging (on stderr)
 ```
 
-`teasr bootstrap` registers the server in every AI tool that agentspec manages. To register it by hand, add a stdio server to the client's config:
+`anyshot bootstrap` registers the server in every AI tool that anycontext manages. To register it by hand, add a stdio server to the client's config:
 
 ```json
 {
   "mcpServers": {
-    "teasr": { "command": "teasr", "args": ["mcp", "serve", "--root", "./site"] }
+    "anyshot": { "command": "anyshot", "args": ["mcp", "serve", "--root", "./site"] }
   }
 }
 ```
 
-`teasr mcp tools` prints the tool list and its input schema as JSON without starting a server. Use it to read the schema, or to pin it: the schema changes when `--allow` changes.
+`anyshot mcp tools` prints the tool list and its input schema as JSON without starting a server. Use it to read the schema, or to pin it: the schema changes when `--allow` changes.
 
 ### The `capture` tool
 
-Scenes have the same fields as `[[scenes]]` in `teasr.toml`, written as JSON. Two things differ: every scene needs a `name`, and `formats` is a list of names.
+Scenes have the same fields as `[[scenes]]` in `anyshot.toml`, written as JSON. Two things differ: every scene needs a `name`, and `formats` is a list of names.
 
 ```json
 {
@@ -616,7 +616,7 @@ Scenes have the same fields as `[[scenes]]` in `teasr.toml`, written as JSON. Tw
 | `viewport` | object | `1280x720` | `{ width, height }` for web scenes |
 | `inline_images` | boolean | `true` | Also return PNG outputs as images: at most 6, each at most 2 MiB |
 
-The result is the same report as [`teasr run --format json`](#json-report), as text and as `structuredContent`, followed by the inline images. A scene that fails while it runs is reported in `scenes` and does not stop the others. `isError` is `true` when every scene failed or the arguments were refused.
+The result is the same report as [`anyshot run --format json`](#json-report), as text and as `structuredContent`, followed by the inline images. A scene that fails while it runs is reported in `scenes` and does not stop the others. `isError` is `true` when every scene failed or the arguments were refused.
 
 ### What a caller can do
 
@@ -626,7 +626,7 @@ The limits are set when the server starts. A caller cannot change them.
 |-------|------|---------|
 | Scene types | `--allow` | `web` only |
 | Local files a web scene can load | `--root` | the working directory |
-| Where files are written | `--output` | `./teasr-output`, one new directory per call |
+| Where files are written | `--output` | `./anyshot-output`, one new directory per call |
 
 - `--allow terminal` lets a caller run shell commands. `--allow screen` lets a caller record the display. Allow them only for a caller you trust.
 - A path that leaves `--root`, directly or through a symlink, is refused. Scene names cannot contain a path separator, so a caller cannot write outside its call directory.
@@ -635,50 +635,50 @@ The limits are set when the server starts. A caller cannot change them.
 
 ## CI Integration
 
-The GitHub Action downloads the appropriate pre-built binary from releases, installs Chrome, and runs `teasr run`. All configuration comes from `teasr.toml`.
+The GitHub Action downloads the appropriate pre-built binary from releases, installs Chrome, and runs `anyshot run`. All configuration comes from `anyshot.toml`.
 
 ```yaml
-- uses: urmzd/teasr@v1
+- uses: urmzd/anyshot@v1
   with:
     version: "latest"        # optional, pin to e.g. "0.11.0"
     scenes: "web,terminal"   # optional, default: all
     install-chrome: "true"   # optional, set "false" if Chrome is already available
     install-fonts: ""        # optional, space-separated font families
-    config: ""               # optional, path to teasr.toml
-    args: ""                 # optional, extra flags for `teasr run`
+    config: ""               # optional, path to anyshot.toml
+    args: ""                 # optional, extra flags for `anyshot run`
 ```
 
 **Supported runners:** `ubuntu-*`, `macos-*`, `windows-*` on x64 and ARM64.
 
 ## Workspace
 
-teasr is a Cargo workspace with two crates:
+anyshot is a Cargo workspace with two crates:
 
 | Crate | Description |
 |-------|-------------|
-| [`teasr-cli`](crates/teasr-cli) | CLI entry point (`teasr` binary) |
-| [`teasr-core`](crates/teasr-core) | Capture, config, orchestration, and ANSI → SVG → PNG terminal rendering |
+| [`anyshot-cli`](crates/anyshot-cli) | CLI entry point (`anyshot` binary) |
+| [`anyshot-core`](crates/anyshot-core) | Capture, config, orchestration, and ANSI → SVG → PNG terminal rendering |
 
 ## Agent Skill
 
 The usage skill ships inside the binary, so it always matches the version you run. Install it for your AI tools with one command:
 
 ```bash
-teasr bootstrap
+anyshot bootstrap
 ```
 
-It does three things through [agentspec](https://github.com/urmzd/agentspec):
+It does three things through [anycontext](https://github.com/urmzd/anycontext):
 
-1. Writes the skill to `~/.local/share/teasr/skills/teasr/SKILL.md`.
-2. Installs it into every AI tool agentspec manages. Then `/teasr` works in each one.
-3. Registers the [MCP server](#mcp-server) `teasr mcp serve`.
+1. Writes the skill to `~/.local/share/anyshot/skills/anyshot/SKILL.md`.
+2. Installs it into every AI tool anycontext manages. Then `/anyshot` works in each one.
+3. Registers the [MCP server](#mcp-server) `anyshot mcp serve`.
 
-- Run it again after `teasr update` to refresh the skill.
-- A different skill that is already named `teasr` is kept. `--force` replaces it.
+- Run it again after `anyshot update` to refresh the skill.
+- A different skill that is already named `anyshot` is kept. `--force` replaces it.
 - `--dry-run` shows the commands and changes nothing.
-- Without agentspec, it writes the skill file and prints the MCP config to add by hand.
+- Without anycontext, it writes the skill file and prints the MCP config to add by hand.
 
-The skill source is [`crates/teasr-cli/skills/teasr/`](crates/teasr-cli/skills/teasr/); `skills/teasr` links to it. [`skills/teasr-dev/`](skills/teasr-dev/) is for people who change teasr itself.
+The skill source is [`crates/anyshot-cli/skills/anyshot/`](crates/anyshot-cli/skills/anyshot/); `skills/anyshot` links to it. [`skills/anyshot-dev/`](skills/anyshot-dev/) is for people who change anyshot itself.
 
 ## License
 

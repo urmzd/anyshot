@@ -1,4 +1,4 @@
-# teasr markdown capture
+# anyshot markdown capture
 
 Render any `.md` file as a styled screenshot — no dev server, no external tools.
 

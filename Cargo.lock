@@ -93,6 +93,60 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
+name = "anyshot"
+version = "0.24.0"
+dependencies = [
+ "anyhow",
+ "anyshot-core",
+ "base64 0.22.1",
+ "clap",
+ "clap_complete",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "ureq",
+]
+
+[[package]]
+name = "anyshot-core"
+version = "0.24.0"
+dependencies = [
+ "anstyle-parse 0.2.7",
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "chromiumoxide",
+ "comrak",
+ "crossterm",
+ "futures",
+ "gifski",
+ "image",
+ "imgref",
+ "indicatif",
+ "libc",
+ "nix 0.29.0",
+ "portable-pty",
+ "regex",
+ "reqwest 0.12.28",
+ "resvg",
+ "rgb",
+ "serde",
+ "serde_json",
+ "streamsafe",
+ "tempfile",
+ "tiny-skia",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+ "tracing",
+ "xcap",
+ "zip",
+]
+
+[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3403,60 +3457,6 @@ name = "target-lexicon"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
-
-[[package]]
-name = "teasr"
-version = "0.24.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "clap",
- "clap_complete",
- "serde",
- "serde_json",
- "sha2",
- "teasr-core",
- "tempfile",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "ureq",
-]
-
-[[package]]
-name = "teasr-core"
-version = "0.24.0"
-dependencies = [
- "anstyle-parse 0.2.7",
- "anyhow",
- "async-trait",
- "base64 0.22.1",
- "chromiumoxide",
- "comrak",
- "crossterm",
- "futures",
- "gifski",
- "image",
- "imgref",
- "indicatif",
- "libc",
- "nix 0.29.0",
- "portable-pty",
- "regex",
- "reqwest 0.12.28",
- "resvg",
- "rgb",
- "serde",
- "serde_json",
- "streamsafe",
- "tempfile",
- "tiny-skia",
- "tokio",
- "toml 0.9.12+spec-1.1.0",
- "tracing",
- "xcap",
- "zip",
-]
 
 [[package]]
 name = "tempfile"

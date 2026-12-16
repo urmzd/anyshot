@@ -24,7 +24,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwayland-dev libxcb1-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-xfixes0-dev libxkbcommon-dev libdbus-1-dev libpipewire-0.3-dev libegl-dev libgl-dev libgbm-dev libvulkan-dev xvfb xterm
 
-      - run: cargo build --release -p teasr
+      - run: cargo build --release -p anyshot
       - run: cargo clippy --workspace -- -D warnings
       - run: cargo test --workspace
 
@@ -33,15 +33,15 @@ jobs:
         with:
           chrome-version: stable
 
-      - name: Add teasr to PATH
+      - name: Add anyshot to PATH
         run: echo "${{ github.workspace }}/target/release" >> "$GITHUB_PATH"
 
       - name: Install fonts
         run: |
-          teasr setup --fonts "Monaspace Nerd Font"
+          anyshot setup --fonts "Monaspace Nerd Font"
 
       - name: Dogfood
-        run: xvfb-run --auto-servernum --server-args "-screen 0 1280x720x24" teasr run --scenes web,terminal --verbose --timeout 60000
+        run: xvfb-run --auto-servernum --server-args "-screen 0 1280x720x24" anyshot run --scenes web,terminal --verbose --timeout 60000
 
       - name: Upload showcase
         uses: actions/upload-artifact@v7

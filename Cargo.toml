@@ -1,18 +1,18 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/teasr-core",
-    "crates/teasr-cli",
+    "crates/anyshot-core",
+    "crates/anyshot-cli",
 ]
 
 [workspace.package]
 version = "0.24.0"
 edition = "2021"
 license = "Apache-2.0"
-repository = "https://github.com/urmzd/teasr"
+repository = "https://github.com/urmzd/anyshot"
 
 [workspace.dependencies]
-teasr-core = { path = "crates/teasr-core", version = "0.24.0" }
+anyshot-core = { path = "crates/anyshot-core", version = "0.24.0" }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 toml = "0.9"

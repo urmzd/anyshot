@@ -1,5 +1,5 @@
-name: "Teasr - Tease Anything"
-description: "Capture project showcase assets (screenshots, GIFs) from teasr.toml"
+name: "anyshot - Capture Anything"
+description: "Capture project showcase assets (screenshots, GIFs) from anyshot.toml"
 author: "urmzd"
 
 branding:
@@ -8,16 +8,16 @@ branding:
 
 inputs:
   config:
-    description: "Path to teasr.toml (default: auto-discover)"
+    description: "Path to anyshot.toml (default: auto-discover)"
   scenes:
     description: "Comma-separated scene names to capture (default: all)"
   args:
-    description: "Additional arguments passed to `teasr run`"
+    description: "Additional arguments passed to `anyshot run`"
   install-chrome:
     description: "Whether to install Chrome (set to 'false' if already available)"
     default: "true"
   install-fonts:
-    description: "Space-separated font families to install via `teasr fonts`"
+    description: "Space-separated font families to install via `anyshot fonts`"
   github-token:
     description: "GitHub token for downloading the binary"
     default: ${{ github.token }}
@@ -25,15 +25,15 @@ inputs:
 runs:
   using: "composite"
   steps:
-    - name: Download teasr binary
+    - name: Download anyshot binary
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.github-token }}
-        TEASR_REPO: ${{ github.action_repository }}
-        TEASR_REF: ${{ github.action_ref }}
+        ANYSHOT_REPO: ${{ github.action_repository }}
+        ANYSHOT_REF: ${{ github.action_ref }}
       run: |
         set -euo pipefail
-        echo "::group::Download teasr binary"
+        echo "::group::Download anyshot binary"
 
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         ARCH=$(uname -m)
@@ -49,8 +49,8 @@ runs:
           *) echo "::error::Unsupported OS: $OS"; exit 1 ;;
         esac
 
-        BINARY_NAME="teasr-${TARGET}"
-        DEST="$HOME/.local/bin/teasr"
+        BINARY_NAME="anyshot-${TARGET}"
+        DEST="$HOME/.local/bin/anyshot"
         mkdir -p "$HOME/.local/bin"
         echo "Target=$TARGET Binary=$BINARY_NAME"
 
@@ -67,26 +67,31 @@ runs:
 
         # Resolve action ref to a release tag.
         # exact tag (v1.2.3) → prefix match (v1 → v1.x.x) → latest release
-        API="https://api.github.com/repos/${TEASR_REPO}"
+        API="https://api.github.com/repos/${ANYSHOT_REPO}"
         TAGS=$(api_get "${API}/releases?per_page=100" | jq -r '.[].tag_name')
-        RELEASE_TAG=$(echo "$TAGS" | grep -xF "$TEASR_REF" | head -1 || true)
-        [ -z "$RELEASE_TAG" ] && RELEASE_TAG=$(echo "$TAGS" | grep "^${TEASR_REF}\." | head -1 || true)
+        RELEASE_TAG=$(echo "$TAGS" | grep -xF "$ANYSHOT_REF" | head -1 || true)
+        [ -z "$RELEASE_TAG" ] && RELEASE_TAG=$(echo "$TAGS" | grep "^${ANYSHOT_REF}\." | head -1 || true)
         [ -z "$RELEASE_TAG" ] && RELEASE_TAG=$(echo "$TAGS" | head -1)
 
         if [ -z "$RELEASE_TAG" ]; then
-          echo "::error::No releases found for ${TEASR_REPO}"
+          echo "::error::No releases found for ${ANYSHOT_REPO}"
           exit 1
         fi
-        echo "Resolved ref=${TEASR_REF} → release=${RELEASE_TAG}"
+        echo "Resolved ref=${ANYSHOT_REF} → release=${RELEASE_TAG}"
 
-        URL="https://github.com/${TEASR_REPO}/releases/download/${RELEASE_TAG}/${BINARY_NAME}"
+        URL="https://github.com/${ANYSHOT_REPO}/releases/download/${RELEASE_TAG}/${BINARY_NAME}"
         echo "Downloading ${URL}"
-        curl -fsSL "$URL" -o "$DEST"
+        if ! curl -fsSL "$URL" -o "$DEST"; then
+          # Releases from before the rename only carry teasr-<target>.
+          LEGACY="https://github.com/${ANYSHOT_REPO}/releases/download/${RELEASE_TAG}/${BINARY_NAME/anyshot-/teasr-}"
+          echo "Not found; trying ${LEGACY}"
+          curl -fsSL "$LEGACY" -o "$DEST"
+        fi
         chmod +x "$DEST"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-        echo "teasr binary installed to ${DEST}"
-        teasr --version
+        echo "anyshot binary installed to ${DEST}"
+        anyshot --version
         echo "::endgroup::"
 
     - name: Install Chrome
@@ -103,9 +108,9 @@ runs:
         FONTS: ${{ inputs.install-fonts }}
       run: |
         echo "Installing fonts: $FONTS"
-        teasr fonts "$FONTS"
+        anyshot fonts "$FONTS"
 
-    - name: Run teasr
+    - name: Run anyshot
       shell: bash
       env:
         INPUT_CONFIG: ${{ inputs.config }}
@@ -113,7 +118,7 @@ runs:
         INPUT_ARGS: ${{ inputs.args }}
         INSTALLED_CHROME: ${{ steps.setup-chrome.outputs.chrome-path }}
       run: |
-        echo "::group::Run teasr"
+        echo "::group::Run anyshot"
         args=(run)
 
         if [ -z "${CHROME:-}" ] && [ -n "$INSTALLED_CHROME" ]; then
@@ -133,6 +138,6 @@ runs:
           args+=($INPUT_ARGS)
         fi
 
-        echo "Executing: teasr ${args[*]}"
-        teasr "${args[@]}"
+        echo "Executing: anyshot ${args[*]}"
+        anyshot "${args[@]}"
         echo "::endgroup::"

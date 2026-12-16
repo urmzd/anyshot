@@ -1,0 +1,101 @@
+[output]
+dir = "./showcase"
+
+[[output.formats]]
+output_type = "png"
+
+[font]
+family = "MonaspiceNe Nerd Font"
+
+# ── Web: screenshot this project's GitHub page ──
+[[scenes]]
+type = "web"
+name = "github"
+uri = "https://github.com/urmzd/anyshot"
+viewport = { width = 1280, height = 800 }
+full_page = false
+formats = [{ output_type = "gif" }, { output_type = "png" }]
+frame_duration = 200
+
+[[scenes.interactions]]
+type = "wait"
+duration = 2000
+[[scenes.interactions]]
+type = "snapshot"
+[[scenes.interactions]]
+type = "wait"
+duration = 400
+[[scenes.interactions]]
+type = "snapshot"
+[[scenes.interactions]]
+type = "scroll-to"
+selector = "article"
+[[scenes.interactions]]
+type = "wait"
+duration = 800
+[[scenes.interactions]]
+type = "snapshot"
+[[scenes.interactions]]
+type = "wait"
+duration = 400
+[[scenes.interactions]]
+type = "snapshot"
+
+# ── Terminal: anyshot --help with custom font ──
+[[scenes]]
+type = "terminal"
+name = "cli-help"
+theme = "dracula"
+cols = 144
+rows = 22
+formats = [{ output_type = "gif" }, { output_type = "png" }]
+frame_duration = 80
+
+[[scenes.interactions]]
+type = "type"
+text = "export PS1='$ ' && clear"
+hidden = true
+
+[[scenes.interactions]]
+type = "key"
+key = "enter"
+hidden = true
+
+[[scenes.interactions]]
+type = "wait"
+duration = 300
+hidden = true
+
+[[scenes.interactions]]
+type = "type"
+text = "anyshot --help"
+speed = 50
+[[scenes.interactions]]
+type = "key"
+key = "enter"
+[[scenes.interactions]]
+type = "wait"
+duration = 2000
+
+# ── Web / local HTML rendered via headless Chrome ──
+[[scenes]]
+type = "web"
+name = "file-demo"
+uri = "./showcase/file-demo.html"
+viewport = { width = 800, height = 600 }
+formats = [{ output_type = "png" }]
+
+[[scenes.interactions]]
+type = "snapshot"
+
+# ── Web / markdown auto-detected by extension ──
+[[scenes]]
+type = "web"
+name = "markdown-demo"
+uri = "./showcase/markdown-demo.md"
+theme = "light"
+viewport = { width = 800, height = 600 }
+formats = [{ output_type = "png" }]
+
+[[scenes.interactions]]
+type = "snapshot"
