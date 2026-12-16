@@ -1,5 +1,22 @@
 # Changelog
 
+<!-- sr:release 0.25.0 -->
+## 0.25.0 (2026-12-16)
+
+### Breaking
+
+- rename teasr to anyshot (#33) ([6793925](https://github.com/urmzd/anyshot/commit/6793925181e8e991b289ea25c08e78e759e30a5c))
+
+### Misc
+
+- **deps**: bump browser-actions/setup-chrome from 1 to 2 (#32) ([8ffec7b](https://github.com/urmzd/anyshot/commit/8ffec7b83966fcf28c778ba3d4c3eb9294ddc8ed))
+- **deps**: bump actions/checkout from 6 to 7 (#31) ([bf41886](https://github.com/urmzd/anyshot/commit/bf41886eeb2379a479e51a8979701d7e07d0b079))
+- **release**: pin actions and keep caches out of the publishing job (#30) ([d96b56b](https://github.com/urmzd/anyshot/commit/d96b56be04e9f4659616c1591a8ace61f21f75dc))
+- **showcase**: recapture screenshots (#29) ([83aa54b](https://github.com/urmzd/anyshot/commit/83aa54b78bd6ef058ad28abefc140f6b529b6b2a))
+
+[Full Changelog](https://github.com/urmzd/anyshot/compare/v0.24.0...v0.25.0)
+
+
 ## 0.24.0 (2026-11-22)
 
 ### Features

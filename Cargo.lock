@@ -94,7 +94,7 @@ checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
 name = "anyshot"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "anyhow",
  "anyshot-core",
@@ -113,7 +113,7 @@ dependencies = [
 
 [[package]]
 name = "anyshot-core"
-version = "0.24.0"
+version = "0.25.0"
 dependencies = [
  "anstyle-parse 0.2.7",
  "anyhow",
