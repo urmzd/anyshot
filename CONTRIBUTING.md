@@ -33,9 +33,9 @@ We use [Angular Conventional Commits](https://www.conventionalcommits.org/):
 type(scope): description
 ```
 
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`
+Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `revert`, `build`, `style`
 
-Commits are enforced via [gitit](https://github.com/urmzd/gitit).
+The release workflow reads [sr.yaml](sr.yaml). A `feat` commit triggers a minor release. A `fix`, `perf` or `refactor` commit triggers a patch release.
 
 ## Pull Requests
 

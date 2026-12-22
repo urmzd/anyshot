@@ -75,8 +75,8 @@ Follows conventional commits: `type(scope)?: description`
 |----------|-------|
 | feat     | minor |
 | fix      | patch |
-| perf     | patch |
-| docs, refactor, chore, ci, test, build, style | none |
+| perf, refactor | patch |
+| docs, revert, chore, ci, test, build, style | none |
 
 ## PR Guidelines
 
