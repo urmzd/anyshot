@@ -24,12 +24,21 @@ cargo install anyshot
 anyshot [COMMAND]
 
 Commands:
-  run     Run capture scenes from anyshot.toml (alias: `showme`)
-  help    Print this message or the help of the given subcommand(s)
+  init         Write a starter anyshot.toml in the current directory
+  run          Run capture scenes from anyshot.toml (alias: `showme`)
+  fonts        List the fonts anyshot can install, or install one by name
+  doctor       Check that anyshot can work on this machine
+  bootstrap    Install the bundled agent skill and register the MCP server
+  mcp          Serve anyshot to agents over MCP
+  completions  Print shell completions on stdout
+  update       Self-update anyshot to the latest release
+  version      Print the current version
+  help         Print this message or the help of the given subcommand(s)
 
 Options:
-  -h, --help     Print help
-  -V, --version  Print version
+      --format <FORMAT>  Result output: human (on stderr) or json (one document on stdout) [default: human]
+  -h, --help             Print help
+  -V, --version          Print version
 ```
 
 ### `anyshot run`
@@ -46,6 +55,9 @@ Options:
       --fps <N>            Frames per second (overrides config)
       --seconds <N>        Target output duration in seconds (overrides config)
       --scene-timeout <N>  Per-scene wall-clock timeout in seconds (overrides config)
+      --color-scheme <SCHEME>  Emulated prefers-color-scheme for web scenes: light or dark (overrides config)
+      --scene <NAME>       Only run scenes matching these names or types [aliases: --scenes]
+      --format <FORMAT>    Result output: human (on stderr) or json (one document on stdout) [default: human]
   -h, --help               Print help
 ```
 
@@ -55,7 +67,7 @@ When `--config` is not provided, anyshot walks up from the current directory to 
 
 ## Overrides
 
-`--output` and `--formats` override the corresponding values from `anyshot.toml`. Formats are comma-separated: `--formats png,gif,mp4`.
+`--output` and `--formats` override the corresponding values from `anyshot.toml`. Formats are comma-separated: `--formats png,gif`.
 
 ## Timeout
 

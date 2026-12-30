@@ -46,7 +46,7 @@ cargo test --workspace
 cargo clippy --workspace -- -D warnings
 
 # Run the CLI locally
-cargo run -p anyshot-cli -- [--verbose] [--formats png,gif] [-o ./out]
+cargo run -p anyshot -- [--verbose] [--formats png,gif] [-o ./out]
 ```
 
 ## Key Patterns
@@ -77,7 +77,7 @@ Gate with `#[cfg(unix)]` / `#[cfg(windows)]`. See `server.rs` for the pattern �
 4. Re-export from `convert/mod.rs`
 
 ### Terminal Rendering Pipeline
-The rendering flows through four stages: raw ANSI bytes → parsed cell grid (`ansi_parse.rs`) → SVG string with terminal chrome (`svg.rs`) → PNG raster (`rasterize.rs`). The public API is just `render_to_png()` in `lib.rs`. Themes are defined as color palettes in `themes.rs`.
+The rendering flows through four stages: raw ANSI bytes → parsed cell grid (`ansi_parse.rs`) → SVG string with terminal chrome (`svg.rs`) → PNG raster (`rasterize.rs`). The public API is just `render_to_png()` in `term_render/mod.rs`. Themes are defined as color palettes in `themes.rs`.
 
 ## Configuration
 
@@ -86,9 +86,9 @@ anyshot uses TOML config (`anyshot.toml`), auto-discovered by walking from cwd t
 ## CI/CD
 
 - `.github/workflows/ci.yml` — build + clippy + test on every push/PR
-- `.github/workflows/release.yml` — semantic-release for 6 platform targets
-- `.github/actions/anyshot/action.yml` — composite GitHub Action for users
-- `sr.yaml` — semantic-release config (conventional commits)
+- `.github/workflows/release.yml` — `sr` release with binaries for 6 platform targets
+- `action.yml` — composite GitHub Action for users
+- `sr.yaml` — `sr` release config (conventional commits)
 
 ## Commit Convention
 

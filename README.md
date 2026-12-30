@@ -75,7 +75,7 @@ curl -fsSL https://raw.githubusercontent.com/urmzd/anyshot/main/install.sh | sh
 **Cargo:**
 
 ```bash
-cargo install anyshot-cli
+cargo install anyshot
 ```
 
 **GitHub Action:** see [CI Integration](#ci-integration) below.
@@ -422,7 +422,7 @@ How each mechanism applies:
 ```toml
 [output]
 dir = "./showcase"       # default: "./anyshot-output"
-formats = [{ output_type = "png" }]  # default: [{ output_type = "png" }]. Options: "png", "gif", "mp4"
+formats = [{ output_type = "png" }]  # default: [{ output_type = "png" }]. Options: "png", "gif"
 ```
 
 ### Top-level keys
@@ -490,7 +490,7 @@ Options:
   -h, --help                   Print help
 ```
 
-`--formats` accepts comma-separated values: `--formats png,gif,mp4`
+`--formats` accepts comma-separated values: `--formats png,gif`
 
 `--scene` selects scenes by `name` (or by type: `terminal`, `web`, `screen`). Repeat it or pass a comma-separated list: `--scene cli-help --scene demo` is the same as `--scenes cli-help,demo`. A name that matches no scene is an error, so a typo never silently runs a different set. Use it to re-capture one scene without executing the others, which matters when a terminal scene types real commands into a live shell.
 
@@ -551,7 +551,7 @@ Every command accepts `--format json` and then prints one JSON document on stdou
 |--------|-------|
 | `png` | Lossless screenshot. Native, no external tools required. |
 | `gif` | Animated GIF from multi-frame session recording, encoded with gifski (pure Rust). |
-| `mp4` | Video output from multi-frame session recording. |
+| `mp4` | Accepted but not written yet: `anyshot run` prints a warning and skips it. |
 
 ## MCP Server
 
@@ -638,9 +638,8 @@ The limits are set when the server starts. A caller cannot change them.
 The GitHub Action downloads the appropriate pre-built binary from releases, installs Chrome, and runs `anyshot run`. All configuration comes from `anyshot.toml`.
 
 ```yaml
-- uses: urmzd/anyshot@v1
+- uses: urmzd/anyshot@v0
   with:
-    version: "latest"        # optional, pin to e.g. "0.11.0"
     scenes: "web,terminal"   # optional, default: all
     install-chrome: "true"   # optional, set "false" if Chrome is already available
     install-fonts: ""        # optional, space-separated font families
@@ -648,7 +647,7 @@ The GitHub Action downloads the appropriate pre-built binary from releases, inst
     args: ""                 # optional, extra flags for `anyshot run`
 ```
 
-**Supported runners:** `ubuntu-*`, `macos-*`, `windows-*` on x64 and ARM64.
+**Supported runners:** `ubuntu-*` and `macos-*` on x64 and ARM64.
 
 ## Workspace
 

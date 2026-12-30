@@ -27,7 +27,7 @@ crates/
 
 - Install Rust toolchain: `rustup default stable && rustup component add clippy`
 - Build all crates: `cargo build --workspace`
-- Run the CLI: `cargo run -p anyshot-cli -- [args]`
+- Run the CLI: `cargo run -p anyshot -- [args]`
 
 ## Development Workflow
 
@@ -39,7 +39,7 @@ crates/
 - Config is loaded from `anyshot.toml` (auto-discovered walking up from cwd)
 - Web capture requires Chrome/Chromium installed on the system
 - Example config exists at `anyshot.toml` in the repo root
-- Showcase config in `anyshot.toml` captures this project's GitHub page, CLI help, Finder window, and file demo
+- Showcase config in `anyshot.toml` captures this project's GitHub page, CLI help, file demo, and Markdown demo
 
 ## Testing
 
@@ -64,7 +64,7 @@ All tests and clippy must pass before merging. CI enforces this.
   2. `cargo clippy --workspace -- -D warnings`
   3. `cargo test --workspace`
 - Release pipeline (`.github/workflows/release.yml`) builds for 6 targets: Linux x64/ARM64, macOS x64/ARM64, Windows x64/ARM64
-- GitHub Action at `.github/actions/anyshot/action.yml`
+- GitHub Action at `action.yml`
 - Versioning via `urmzd/sr@v9` with config in `sr.yaml`
 
 ## Commit Convention
