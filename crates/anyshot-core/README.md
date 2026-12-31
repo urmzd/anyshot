@@ -8,7 +8,7 @@ This crate is the engine behind the `anyshot` CLI. Use it directly to embed anys
 
 ```toml
 [dependencies]
-anyshot-core = "0.11"
+anyshot-core = "0.25"
 tokio = { version = "1", features = ["full"] }
 ```
 
@@ -54,10 +54,14 @@ pub struct ResolvedConfig {
     pub scenes: Vec<SceneConfig>,
     pub server: Option<ServerConfig>,
     pub viewport: ViewportConfig,     // default: 1280x720
+    pub color_scheme: Option<ColorScheme>, // default for web scenes; scenes can override
     pub output: OutputConfig,         // default dir: ./anyshot-output, formats: [Png]
+    pub font: FontConfig,
     pub frame_duration_ms: u64,       // derived from fps (default: 24fps → 41ms)
     pub seconds: f64,                 // target output duration (default: 2.5s)
     pub scene_timeout: f64,           // per-scene wall-clock timeout (default: 60s)
+    pub outro_hold_ms: u64,           // minimum hold of the last frame (default: 1500ms)
+    pub redact: Option<RedactConfig>, // applied to every scene; scenes can extend it
 }
 ```
 

@@ -21,7 +21,7 @@ cargo build --workspace                          # compile all crates
 cargo test --workspace                           # run tests
 cargo fmt --all                                  # format code
 cargo clippy --workspace -- -D warnings          # lint
-cargo run -p anyshot-cli -- --verbose              # run the CLI locally
+cargo run -p anyshot -- --verbose              # run the CLI locally
 cargo insta review                               # update snapshot tests
 ```
 
