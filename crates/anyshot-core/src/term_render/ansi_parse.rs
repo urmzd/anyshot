@@ -9,6 +9,7 @@ pub struct Cell {
     pub fg: CellColor,
     pub bg: CellColor,
     pub bold: bool,
+    pub dim: bool,
     pub italic: bool,
     pub underline: bool,
     pub inverse: bool,
@@ -28,6 +29,7 @@ impl Default for Cell {
             fg: CellColor::Default,
             bg: CellColor::Default,
             bold: false,
+            dim: false,
             italic: false,
             underline: false,
             inverse: false,
@@ -37,13 +39,10 @@ impl Default for Cell {
 
 impl Cell {
     pub fn resolve_fg(&self, theme: &Theme) -> &str {
-        let (fg, bg) = if self.inverse {
-            (&self.bg, &self.fg)
-        } else {
-            (&self.fg, &self.bg)
-        };
-        let _ = bg;
+        let fg = if self.inverse { &self.bg } else { &self.fg };
         match fg {
+            // Inverse swaps the theme's own colors too, as a terminal does
+            CellColor::Default if self.inverse => theme.background,
             CellColor::Default => theme.foreground,
             CellColor::Ansi(idx) => {
                 let idx = if self.bold && *idx < 8 {
@@ -68,6 +67,7 @@ impl Cell {
     pub fn resolve_bg(&self, theme: &Theme) -> &str {
         let color = if self.inverse { &self.fg } else { &self.bg };
         match color {
+            CellColor::Default if self.inverse => theme.foreground,
             CellColor::Default => theme.background,
             CellColor::Ansi(idx) => theme
                 .ansi
@@ -116,6 +116,7 @@ struct GridBuilder {
     fg: CellColor,
     bg: CellColor,
     bold: bool,
+    dim: bool,
     italic: bool,
     underline: bool,
     inverse: bool,
@@ -132,6 +133,7 @@ impl GridBuilder {
             fg: CellColor::Default,
             bg: CellColor::Default,
             bold: false,
+            dim: false,
             italic: false,
             underline: false,
             inverse: false,
@@ -150,6 +152,7 @@ impl GridBuilder {
             fg: CellColor::Default,
             bg: CellColor::Default,
             bold: false,
+            dim: false,
             italic: false,
             underline: false,
             inverse: false,
@@ -180,6 +183,7 @@ impl GridBuilder {
             fg: self.fg.clone(),
             bg: self.bg.clone(),
             bold: self.bold,
+            dim: self.dim,
             italic: self.italic,
             underline: self.underline,
             inverse: self.inverse,
@@ -191,6 +195,7 @@ impl GridBuilder {
         self.fg = CellColor::Default;
         self.bg = CellColor::Default;
         self.bold = false;
+        self.dim = false;
         self.italic = false;
         self.underline = false;
         self.inverse = false;
@@ -205,10 +210,14 @@ impl GridBuilder {
             match code {
                 0 => self.reset_attrs(),
                 1 => self.bold = true,
+                2 => self.dim = true,
                 3 => self.italic = true,
                 4 => self.underline = true,
                 7 => self.inverse = true,
-                22 => self.bold = false,
+                22 => {
+                    self.bold = false;
+                    self.dim = false;
+                }
                 23 => self.italic = false,
                 24 => self.underline = false,
                 27 => self.inverse = false,

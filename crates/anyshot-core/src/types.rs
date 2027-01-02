@@ -46,6 +46,9 @@ pub struct GifConfig {
     pub fast: bool,
     /// None or 0 = infinite repeat
     pub repeat: Option<u16>,
+    /// Open on the final frame, so a paused or loading GIF shows the result
+    /// and not an empty window. Unset: on for terminal scenes.
+    pub poster: Option<bool>,
 }
 
 impl Default for GifConfig {
@@ -54,6 +57,7 @@ impl Default for GifConfig {
             quality: default_gif_quality(),
             fast: false,
             repeat: None,
+            poster: None,
         }
     }
 }
@@ -426,6 +430,8 @@ pub struct TeaseConfig {
     /// Minimum hold time (ms) for the final frame of every scene before the
     /// GIF loops, so viewers can read the result. Set to 0 to disable.
     pub outro_hold_ms: Option<u64>,
+    /// Image pixels per layout pixel for terminal and web scenes, 1 to 4.
+    pub scale: Option<f64>,
     /// Global PII redaction applied to every scene (scenes can extend it).
     pub redact: Option<crate::redact::RedactConfig>,
 }
@@ -448,6 +454,8 @@ pub struct ResolvedConfig {
     pub scene_timeout: f64,
     /// Minimum hold time (ms) for the final frame of every scene (default: 1500).
     pub outro_hold_ms: u64,
+    /// Image pixels per layout pixel. Unset: 2 for terminal scenes, 1 for web.
+    pub scale: Option<f64>,
     /// Global PII redaction applied to every scene (scenes can extend it).
     pub redact: Option<crate::redact::RedactConfig>,
 }
@@ -465,6 +473,7 @@ impl TeaseConfig {
             seconds: self.seconds.unwrap_or(2.5),
             scene_timeout: self.scene_timeout.unwrap_or(60.0),
             outro_hold_ms: self.outro_hold_ms.unwrap_or(1500),
+            scale: self.scale,
             redact: self.redact,
         }
     }

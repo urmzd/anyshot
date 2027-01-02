@@ -13,6 +13,7 @@ pub struct WebBackend {
     frame_duration: u64,
     full_page: bool,
     color_scheme: Option<ColorScheme>,
+    scale: f64,
     redactions: Option<crate::redact::CompiledRedactions>,
     browser: Option<Box<dyn BrowserEngine>>,
     page: Option<Box<dyn BrowserPage>>,
@@ -25,6 +26,7 @@ impl WebBackend {
         frame_duration: u64,
         full_page: bool,
         color_scheme: Option<ColorScheme>,
+        scale: f64,
         redactions: Option<crate::redact::CompiledRedactions>,
     ) -> Self {
         Self {
@@ -33,6 +35,7 @@ impl WebBackend {
             frame_duration,
             full_page,
             color_scheme,
+            scale,
             redactions,
             browser: None,
             page: None,
@@ -93,6 +96,7 @@ async fn capture_frame(
     page: &dyn crate::browser::BrowserPage,
     redactions: Option<&crate::redact::CompiledRedactions>,
     full_page: bool,
+    scale: f64,
 ) -> Result<Vec<u8>> {
     if let Some(redactions) = redactions {
         apply_selector_masks(page, redactions).await;
@@ -100,7 +104,7 @@ async fn capture_frame(
     let mut png_data = page.screenshot(full_page).await?;
     if let Some(redactions) = redactions {
         if redactions.has_regions() {
-            png_data = redactions.apply_regions_png(&png_data)?;
+            png_data = redactions.apply_regions_png(&png_data, scale)?;
         }
     }
     Ok(png_data)
@@ -113,7 +117,8 @@ impl CaptureBackend for WebBackend {
     }
 
     async fn setup(&mut self) -> Result<()> {
-        let mut opts = LaunchOptions::new(self.viewport.width, self.viewport.height);
+        let mut opts =
+            LaunchOptions::new(self.viewport.width, self.viewport.height).scale(self.scale);
         if self.is_pdf_url() {
             opts = opts.arg("--disable-extensions").arg("--disable-plugins");
         }
@@ -172,8 +177,13 @@ impl CaptureBackend for WebBackend {
                 Ok(vec![])
             }
             Interaction::Snapshot { .. } => {
-                let png_data =
-                    capture_frame(&**page, self.redactions.as_ref(), self.full_page).await?;
+                let png_data = capture_frame(
+                    &**page,
+                    self.redactions.as_ref(),
+                    self.full_page,
+                    self.scale,
+                )
+                .await?;
                 Ok(vec![CapturedFrame {
                     png_data,
                     duration_ms: self.frame_duration,
@@ -202,7 +212,13 @@ impl CaptureBackend for WebBackend {
 
     async fn snapshot(&mut self) -> Result<CapturedFrame> {
         let page = self.page.as_ref().unwrap();
-        let png_data = capture_frame(&**page, self.redactions.as_ref(), self.full_page).await?;
+        let png_data = capture_frame(
+            &**page,
+            self.redactions.as_ref(),
+            self.full_page,
+            self.scale,
+        )
+        .await?;
         Ok(CapturedFrame {
             png_data,
             duration_ms: self.frame_duration,

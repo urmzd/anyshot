@@ -20,6 +20,7 @@ pub struct ChromiumEngine {
     handler: Option<JoinHandle<()>>,
     width: u32,
     height: u32,
+    scale: f64,
 }
 
 struct ChromiumPage {
@@ -51,6 +52,7 @@ impl ChromiumEngine {
             handler: Some(handle),
             width: opts.width,
             height: opts.height,
+            scale: opts.scale,
         })
     }
 }
@@ -66,7 +68,7 @@ impl BrowserEngine for ChromiumEngine {
         page.execute(SetDeviceMetricsOverrideParams::new(
             self.width as i64,
             self.height as i64,
-            1.0,
+            self.scale,
             false,
         ))
         .await

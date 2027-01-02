@@ -7,7 +7,7 @@ pub mod themes;
 use anyhow::Result;
 
 pub use ansi_parse::{Cell, CellGrid, TerminalEmulator};
-pub use rasterize::{check_font_available, load_extra_font};
+pub use rasterize::{advance_ratio, check_font_available, load_extra_font};
 
 /// Options for rendering terminal output to PNG.
 pub struct RenderOptions<'a> {
@@ -15,6 +15,8 @@ pub struct RenderOptions<'a> {
     pub title: Option<&'a str>,
     pub font_family: Option<&'a str>,
     pub font_size: Option<f64>,
+    /// Image pixels per layout pixel. 2 stays sharp on high-density screens.
+    pub scale: f64,
 }
 
 /// Render raw ANSI terminal output to a PNG image.
@@ -30,7 +32,7 @@ pub fn render_to_png(input: &[u8], cols: usize, opts: &RenderOptions) -> Result<
             font_size: opts.font_size,
         },
     );
-    rasterize::svg_to_png(&svg_str, opts.font_family)
+    rasterize::svg_to_png(&svg_str, opts.font_family, opts.scale)
 }
 
 /// Render a CellGrid directly to PNG bytes.
@@ -45,5 +47,5 @@ pub fn render_grid_to_png(grid: &CellGrid, opts: &RenderOptions) -> Result<Vec<u
             font_size: opts.font_size,
         },
     );
-    rasterize::svg_to_png(&svg_str, opts.font_family)
+    rasterize::svg_to_png(&svg_str, opts.font_family, opts.scale)
 }

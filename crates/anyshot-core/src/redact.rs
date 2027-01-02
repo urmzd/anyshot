@@ -252,14 +252,20 @@ impl CompiledRedactions {
     }
 
     /// Apply region redactions to PNG bytes, re-encoding only when needed.
-    pub fn apply_regions_png(&self, png: &[u8]) -> Result<Vec<u8>> {
+    ///
+    /// Regions are in layout pixels. `scale` is the number of image pixels for
+    /// each one, so a region covers the same content at every scale.
+    pub fn apply_regions_png(&self, png: &[u8], scale: f64) -> Result<Vec<u8>> {
         if self.regions.is_empty() {
             return Ok(png.to_vec());
         }
         let mut img = image::load_from_memory(png)
             .context("failed to decode frame for redaction")?
             .to_rgba8();
-        self.apply_regions_image(&mut img);
+        for region in &self.regions {
+            let style = region.style.unwrap_or(self.style);
+            apply_style(&mut img, &scale_region(&region.rect, scale), style);
+        }
         let mut buf = Vec::new();
         img.write_to(&mut Cursor::new(&mut buf), image::ImageFormat::Png)
             .context("failed to re-encode redacted frame")?;
@@ -289,6 +295,19 @@ fn hostname() -> Option<String> {
 #[cfg(not(unix))]
 fn hostname() -> Option<String> {
     std::env::var("COMPUTERNAME").ok()
+}
+
+/// Grow a region to image pixels. Rounds outward, so nothing shows at an edge.
+fn scale_region(r: &Region, scale: f64) -> Region {
+    let start = |v: u32| (v as f64 * scale).floor() as u32;
+    let end = |v: u32| (v as f64 * scale).ceil() as u32;
+    let (x, y) = (start(r.x), start(r.y));
+    Region {
+        x,
+        y,
+        width: end(r.x + r.width) - x,
+        height: end(r.y + r.height) - y,
+    }
 }
 
 /// Clamp a region to the image bounds; returns `None` when fully outside.
@@ -540,9 +559,18 @@ mod tests {
         let mut png = Vec::new();
         img.write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png)
             .unwrap();
-        let out = compiled.apply_regions_png(&png).unwrap();
-        let decoded = image::load_from_memory(&out).unwrap().to_rgba8();
-        assert_eq!(decoded.get_pixel(1, 1), &image::Rgba([15, 15, 15, 255]));
+        let masked = image::Rgba([15, 15, 15, 255]);
+        let pixel = |scale, x, y| {
+            let out = compiled.apply_regions_png(&png, scale).unwrap();
+            *image::load_from_memory(&out)
+                .unwrap()
+                .to_rgba8()
+                .get_pixel(x, y)
+        };
+        assert_eq!(pixel(1.0, 1, 1), masked);
+        assert_ne!(pixel(1.0, 3, 3), masked);
+        // At 2x the same region covers twice the pixels.
+        assert_eq!(pixel(2.0, 3, 3), masked);
     }
 
     #[test]

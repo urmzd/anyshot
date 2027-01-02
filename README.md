@@ -425,6 +425,8 @@ dir = "./showcase"       # default: "./anyshot-output"
 formats = [{ output_type = "png" }]  # default: [{ output_type = "png" }]. Options: "png", "gif"
 ```
 
+A GIF of a terminal scene opens on its final frame for 0.7 seconds, so a paused or loading GIF shows the result and not an empty window. The last frame is the same picture, so the loop does not jump. Turn it off with `{ output_type = "gif", poster = false }`, or turn it on for a web scene with `poster = true`.
+
 ### Top-level keys
 
 ```toml
@@ -433,11 +435,14 @@ seconds = 2.5            # default: 2.5. Target output duration in seconds.
 scene_timeout = 60       # default: 60. Per-scene wall-clock timeout in seconds.
 outro_hold_ms = 1500     # default: 1500. Minimum hold time for the final frame of every scene
                          # before the GIF loops, so viewers can read the result. Set to 0 to disable.
+scale = 2                # 1 to 4. Image pixels per layout pixel. Default: 2 for terminal scenes, 1 for web.
 color_scheme = "dark"    # default: unset. Emulated prefers-color-scheme for web scenes:
                          # "light" or "dark". A scene's own color_scheme wins.
 ```
 
 Without `color_scheme`, headless Chrome reports the color scheme of the machine it runs on, so the same config can produce light captures in CI and dark ones on a laptop. Set it to make captures the same everywhere. To capture both schemes from one config, run it twice: `anyshot run --color-scheme light -o showcase/light` and `anyshot run --color-scheme dark -o showcase/dark`.
+
+At `scale = 2` the image has twice the pixels, so text stays sharp on a high-density screen. Set a `width` where you embed it, for example `<img src="showcase/demo.gif" width="80%">`. Redaction regions stay in layout pixels and cover the same content at every scale.
 
 The default `type` interaction speed is `80 ms` per character with ±20 % jitter, which reads as fast human typing rather than a uniform stream. Override per interaction with `speed = <ms>` for a fixed cadence.
 

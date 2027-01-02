@@ -70,6 +70,14 @@ type = "wait"
 duration = 2000
 ```
 
+Make a terminal demo readable:
+
+- Keep `cols` near the longest line (80 or fewer reads well in a README) and `rows` near the last line of output. Empty space makes the text smaller.
+- Put setup in `hidden = true` steps at the start. The first frame is taken after them.
+- End with a `wait` of about 4000, so a reader can finish the result.
+- Output is 2x by default. Embed it with a `width`. Set `scale = 1` at the top level for a smaller file.
+- A terminal GIF opens on its final frame. Turn that off with `{ output_type = "gif", poster = false }`.
+
 ### Web
 Loads a remote URL, local file (HTML/SVG/PDF), or Markdown file via Chrome DevTools Protocol. Requires Chrome/Chromium. Type is auto-detected from `uri`.
 

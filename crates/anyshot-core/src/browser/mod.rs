@@ -15,6 +15,8 @@ use serde_json::Value;
 pub struct LaunchOptions {
     pub width: u32,
     pub height: u32,
+    /// Image pixels per CSS pixel (`devicePixelRatio`).
+    pub scale: f64,
     pub extra_args: Vec<String>,
 }
 
@@ -23,8 +25,14 @@ impl LaunchOptions {
         Self {
             width,
             height,
+            scale: 1.0,
             extra_args: Vec::new(),
         }
+    }
+
+    pub fn scale(mut self, scale: f64) -> Self {
+        self.scale = scale;
+        self
     }
 
     pub fn arg(mut self, arg: impl Into<String>) -> Self {

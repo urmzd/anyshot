@@ -111,13 +111,14 @@ pub fn render_image_splash(
     let (canvas_w, canvas_h) = canvas.dimensions();
 
     // Scale the overlay to fit within the content area (with padding)
-    let padding = 32u32; // 16px padding on each side
-    let chrome_height = 40u32;
+    let padding = (32.0 * opts.scale) as u32; // 16px padding on each side
+    let chrome_height = (40.0 * opts.scale) as u32;
     let content_w = canvas_w.saturating_sub(padding);
     let content_h = canvas_h.saturating_sub(chrome_height + padding);
 
     let (ow, oh) = overlay_img.dimensions();
-    let scale = f64::min(content_w as f64 / ow as f64, content_h as f64 / oh as f64).min(1.0); // Don't upscale
+    let scale =
+        f64::min(content_w as f64 / ow as f64, content_h as f64 / oh as f64).min(opts.scale); // Never larger than its own size
 
     let scaled_w = (ow as f64 * scale) as u32;
     let scaled_h = (oh as f64 * scale) as u32;
@@ -186,6 +187,7 @@ fn text_to_grid(text: &str, cols: usize, rows: usize, center: bool, v_align: VAl
                     fg: CellColor::Default,
                     bg: CellColor::Default,
                     bold: false,
+                    dim: false,
                     italic: false,
                     underline: false,
                     inverse: false,
