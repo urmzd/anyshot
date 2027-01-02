@@ -394,7 +394,9 @@ fn shell_escape(s: &str) -> String {
 /// Convert a key name to the bytes to send to a PTY.
 fn key_to_bytes(key: &str) -> Vec<u8> {
     match key.to_lowercase().as_str() {
-        "enter" | "return" => vec![b'\n'],
+        // What the key really sends. A shell reads it as a new line, and a TUI
+        // in raw mode reads `\n` as Ctrl+J.
+        "enter" | "return" => vec![b'\r'],
         "tab" => vec![b'\t'],
         "escape" | "esc" => vec![0x1b],
         "backspace" => vec![0x7f],
@@ -453,5 +455,17 @@ fn wait_for_buffer_match(buffer: &Arc<Mutex<Vec<u8>>>, pattern: &[u8], timeout: 
         if Instant::now() >= deadline {
             return;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn enter_is_a_carriage_return() {
+        assert_eq!(key_to_bytes("enter"), b"\r");
+        assert_eq!(key_to_bytes("Return"), b"\r");
+        assert_eq!(key_to_bytes("j"), b"j");
     }
 }
