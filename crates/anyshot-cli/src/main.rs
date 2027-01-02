@@ -510,7 +510,11 @@ async fn run(
         )?
     };
 
-    anyshot_core::ui::info(&format!("using config: {}", config_path.display()));
+    let shown = std::env::current_dir()
+        .ok()
+        .and_then(|cwd| config_path.strip_prefix(cwd).ok())
+        .unwrap_or(&config_path);
+    anyshot_core::ui::info(&format!("using config: {}", shown.display()));
     let mut config = anyshot_core::config::load_config(&config_path)?;
 
     if let Some(output) = &output {

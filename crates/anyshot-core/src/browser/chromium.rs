@@ -15,6 +15,9 @@ use tokio::task::JoinHandle;
 
 use super::{BrowserEngine, BrowserPage, LaunchOptions};
 
+/// How long a closed browser has to exit before it is stopped.
+const EXIT_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(3);
+
 pub struct ChromiumEngine {
     inner: Browser,
     handler: Option<JoinHandle<()>>,
@@ -80,6 +83,12 @@ impl BrowserEngine for ChromiumEngine {
         self.inner.close().await.ok();
         if let Some(handle) = self.handler.take() {
             handle.await.ok();
+        }
+        // Wait for the process to end. Without this, chromiumoxide warns about
+        // it on every capture, and a slow browser can outlive the run.
+        let exited = tokio::time::timeout(EXIT_TIMEOUT, self.inner.wait()).await;
+        if exited.is_err() {
+            self.inner.kill().await;
         }
     }
 }
