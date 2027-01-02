@@ -19,6 +19,7 @@ pub struct TerminalBackend {
     command: Option<String>,
     font_family: Option<String>,
     font_size: Option<f64>,
+    scale: f64,
     writer: Option<Box<dyn std::io::Write + Send>>,
     buffer: Option<Arc<Mutex<Vec<u8>>>>,
     emulator: Option<crate::term_render::TerminalEmulator>,
@@ -41,6 +42,7 @@ impl TerminalBackend {
         command: Option<String>,
         font_family: Option<String>,
         font_size: Option<f64>,
+        scale: f64,
         redactions: Option<crate::redact::CompiledRedactions>,
     ) -> Self {
         Self {
@@ -53,6 +55,7 @@ impl TerminalBackend {
             command,
             font_family,
             font_size,
+            scale,
             writer: None,
             buffer: None,
             emulator: None,
@@ -111,11 +114,12 @@ impl TerminalBackend {
             title: self.title.as_deref(),
             font_family: self.font_family.as_deref(),
             font_size: self.font_size,
+            scale: self.scale,
         };
         let mut png = crate::term_render::render_grid_to_png(&grid, &opts)?;
         if let Some(ref redactions) = self.redactions {
             if redactions.has_regions() {
-                png = redactions.apply_regions_png(&png)?;
+                png = redactions.apply_regions_png(&png, self.scale)?;
             }
         }
         self.last_grid = Some(grid);

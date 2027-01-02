@@ -47,6 +47,7 @@ async fn run_terminal_scene(text: &str) -> BenchResult {
         None,
         None,
         None,
+        2.0,
         None,
     );
     backend.setup().await.expect("setup failed");

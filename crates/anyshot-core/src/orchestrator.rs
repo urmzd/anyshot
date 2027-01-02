@@ -10,9 +10,14 @@ use crate::render;
 use crate::server::ManagedServer;
 use crate::types::{
     CaptureResult, CapturedFrame, ColorScheme, FontConfig, MarkdownFlavor, MarkdownTheme,
-    ResolvedConfig, RunReport, SceneConfig, SceneReport, SceneStatus, ViewportConfig,
+    OutputFormat, ResolvedConfig, RunReport, SceneConfig, SceneReport, SceneStatus, ViewportConfig,
 };
 use crate::ui;
+
+/// Default image pixels per layout pixel. Terminal text is small, so a 1x
+/// capture looks soft on a high-density screen.
+const TERMINAL_SCALE: f64 = 2.0;
+const WEB_SCALE: f64 = 1.0;
 
 /// Build a backend for the given scene config.
 ///
@@ -26,6 +31,7 @@ fn build_backend(
     server: Option<&crate::types::ServerConfig>,
     global_frame_duration_ms: u64,
     global_font: &FontConfig,
+    scale: Option<f64>,
     global_redact: Option<&crate::redact::RedactConfig>,
 ) -> Result<(Box<dyn CaptureBackend>, Option<NamedTempFile>)> {
     let default_fd = global_frame_duration_ms;
@@ -57,6 +63,7 @@ fn build_backend(
                     command.clone(),
                     Some(effective_font.family.clone()),
                     Some(effective_font.size),
+                    scale.unwrap_or(TERMINAL_SCALE),
                     redactions,
                 ));
             (backend, None)
@@ -91,6 +98,7 @@ fn build_backend(
                 frame_duration.unwrap_or(default_fd),
                 *full_page,
                 color_scheme.or(global_color_scheme),
+                scale.unwrap_or(WEB_SCALE),
                 redactions,
             ));
             (backend, tmp_file)
@@ -280,6 +288,7 @@ pub async fn run_report(config: &ResolvedConfig) -> Result<RunReport> {
             config.scene_timeout,
             config.outro_hold_ms,
             &config.font,
+            config.scale,
             config.redact.as_ref(),
             &pb,
         )
@@ -353,11 +362,22 @@ async fn capture_scene(
     seconds: f64,
     outro_hold_ms: u64,
     global_font: &FontConfig,
+    scale: Option<f64>,
     global_redact: Option<&crate::redact::RedactConfig>,
     pb: &indicatif::ProgressBar,
 ) -> Result<CaptureResult> {
     let scene_name = scene.name().to_string();
-    let formats = scene.formats().as_ref().unwrap_or(&output_config.formats);
+    let is_terminal = matches!(scene, SceneConfig::Terminal { .. });
+    let mut formats = scene
+        .formats()
+        .as_ref()
+        .unwrap_or(&output_config.formats)
+        .clone();
+    for format in &mut formats {
+        if let OutputFormat::Gif(gif) = format {
+            gif.poster.get_or_insert(is_terminal);
+        }
+    }
 
     let (mut backend, _tmp_file) = build_backend(
         scene,
@@ -366,6 +386,7 @@ async fn capture_scene(
         server,
         global_frame_duration_ms,
         global_font,
+        scale,
         global_redact,
     )?;
     pb.set_message(format!("{scene_name}: setting up"));
@@ -391,17 +412,22 @@ async fn capture_scene(
                 rows.unwrap_or(24),
                 theme.as_deref().unwrap_or("dracula"),
                 font.as_ref().unwrap_or(global_font),
+                scale.unwrap_or(TERMINAL_SCALE),
             )?;
             frames.extend(splash_frames);
         }
 
-        // Initial frame for terminal (shows prompt)
-        if matches!(scene, SceneConfig::Terminal { .. }) {
-            frames.push(backend.snapshot().await?);
-        }
-
+        // A terminal opens on its prompt. Take that frame after the hidden
+        // steps at the start, so their setup never shows.
         let interactions = scene.interactions();
+        let first_visible = interactions
+            .iter()
+            .position(|step| !step.hidden)
+            .unwrap_or(interactions.len());
         for (j, step) in interactions.iter().enumerate() {
+            if is_terminal && j == first_visible {
+                frames.push(backend.snapshot().await?);
+            }
             let step_label = interaction_label(&step.interaction);
             pb.set_message(format!(
                 "{scene_name}: step {}/{} {step_label}",
@@ -414,8 +440,8 @@ async fn capture_scene(
             }
         }
 
-        // Fallback: at least one frame
-        if frames.is_empty() {
+        // No visible step: the scene is one frame of what is on screen
+        if frames.is_empty() || (is_terminal && first_visible == interactions.len()) {
             frames.push(backend.snapshot().await?);
         }
 
@@ -436,6 +462,7 @@ async fn capture_scene(
                 rows.unwrap_or(24),
                 theme.as_deref().unwrap_or("dracula"),
                 font.as_ref().unwrap_or(global_font),
+                scale.unwrap_or(TERMINAL_SCALE),
             )?;
             frames.extend(splash_frames);
         }
@@ -462,7 +489,7 @@ async fn capture_scene(
     debug!("captured {} frames", frames.len());
 
     pb.set_message(format!("{scene_name}: encoding outputs"));
-    let files = crate::pipeline::write_outputs(frames, &scene_name, formats, output_dir).await?;
+    let files = crate::pipeline::write_outputs(frames, &scene_name, &formats, output_dir).await?;
 
     Ok(CaptureResult { scene_name, files })
 }
@@ -503,12 +530,14 @@ fn render_splash(
     rows: usize,
     theme: &str,
     font: &FontConfig,
+    scale: f64,
 ) -> Result<Vec<CapturedFrame>> {
     let opts = crate::term_render::RenderOptions {
         theme_name: theme,
         title: None,
         font_family: Some(&font.family),
         font_size: Some(font.size),
+        scale,
     };
 
     let v_align = match splash.vertical_align {

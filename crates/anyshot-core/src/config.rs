@@ -34,6 +34,11 @@ pub fn load_config(path: &Path) -> Result<ResolvedConfig> {
     if config.scenes.is_empty() {
         anyhow::bail!("config must define at least one scene");
     }
+    if let Some(scale) = config.scale {
+        if !(1.0..=4.0).contains(&scale) {
+            anyhow::bail!("scale must be from 1 to 4, got {scale}");
+        }
+    }
 
     Ok(config.resolve())
 }
@@ -154,6 +159,17 @@ text = "echo hello"
         let config = load_config(f.path()).unwrap();
         assert_eq!(config.output.dir, "./showcase");
         assert_eq!(config.output.formats.len(), 1);
+    }
+
+    #[test]
+    fn scale_is_read_and_checked() {
+        let scene = "[[scenes]]\ntype = \"terminal\"\n";
+        let f = write_temp_config(scene);
+        assert_eq!(load_config(f.path()).unwrap().scale, None);
+        let f = write_temp_config(&format!("scale = 3\n{scene}"));
+        assert_eq!(load_config(f.path()).unwrap().scale, Some(3.0));
+        let f = write_temp_config(&format!("scale = 0\n{scene}"));
+        assert!(load_config(f.path()).is_err());
     }
 
     #[test]

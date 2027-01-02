@@ -3,16 +3,28 @@ use std::path::Path;
 
 use crate::types::{CapturedFrame, GifConfig};
 
+/// How long a GIF shows its result before it starts from the beginning. The
+/// last frame holds the same picture, so the loop has no visible jump.
+const POSTER_MS: u64 = 700;
+
 /// Assemble multiple captured frames into an animated GIF.
 pub fn frames_to_gif(frames: &[CapturedFrame], gif_path: &Path, config: &GifConfig) -> Result<()> {
     if frames.is_empty() {
         anyhow::bail!("no frames to encode");
     }
 
+    let poster = match frames {
+        [_, .., last] if config.poster == Some(true) => Some(CapturedFrame {
+            png_data: last.png_data.clone(),
+            duration_ms: POSTER_MS,
+        }),
+        _ => None,
+    };
+
     // Merge consecutive frames with identical PNG data to reduce encoding work
     let merged: Vec<CapturedFrame> = {
         let mut out: Vec<CapturedFrame> = Vec::new();
-        for frame in frames {
+        for frame in poster.iter().chain(frames) {
             if let Some(last) = out.last_mut() {
                 if last.png_data == frame.png_data {
                     last.duration_ms += frame.duration_ms;
@@ -162,6 +174,29 @@ mod tests {
             (198..=205).contains(&last),
             "expected last frame ~200 cs, got {last} (all delays: {delays:?})"
         );
+    }
+
+    #[test]
+    fn poster_opens_on_the_result() {
+        let frame = |rgb: (u8, u8, u8), duration_ms| CapturedFrame {
+            png_data: solid_png(rgb.0, rgb.1, rgb.2),
+            duration_ms,
+        };
+        let frames = [frame((255, 0, 0), 100), frame((0, 255, 0), 1000)];
+        let dir = TempDir::new().unwrap();
+        let delays = |poster| {
+            let path = dir.path().join("poster.gif");
+            let config = GifConfig {
+                poster,
+                ..Default::default()
+            };
+            frames_to_gif(&frames, &path, &config).unwrap();
+            gif_frame_delays_cs(&std::fs::read(&path).unwrap())
+        };
+        assert_eq!(delays(None).len(), 2);
+        let with_poster = delays(Some(true));
+        assert_eq!(with_poster.len(), 3);
+        assert_eq!(with_poster[0] as u64, POSTER_MS / 10);
     }
 
     /// Decode per-frame delays (in centiseconds) from a GIF byte stream.

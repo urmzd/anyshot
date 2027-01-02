@@ -386,6 +386,7 @@ impl Server {
             seconds: None,
             scene_timeout: None,
             outro_hold_ms: None,
+            scale: None,
             redact: None,
         }
         .resolve();
