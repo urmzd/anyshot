@@ -30,11 +30,12 @@ pub fn render(grid: &CellGrid, theme: &Theme, opts: &SvgOptions) -> String {
     let font_family = opts.font_family.as_deref().unwrap_or(DEFAULT_FONT_FAMILY);
     let font_size = opts.font_size.unwrap_or(DEFAULT_FONT_SIZE);
     let cell_w = font_size * advance_ratio(font_family);
-    let cell_h = font_size * LINE_HEIGHT;
+    let cell_h = (font_size * LINE_HEIGHT).round();
     let (num_rows, num_cols) = (grid.rows.len(), grid.cols);
     let content_width = num_cols as f64 * cell_w;
     let content_height = num_rows as f64 * cell_h;
-    let total_width = content_width + PADDING * 2.0;
+    // Whole pixels: a part pixel at an edge becomes a dotted line in a GIF.
+    let total_width = (content_width + PADDING * 2.0).ceil();
     let total_height = content_height + PADDING * 2.0 + CHROME_HEIGHT;
 
     let mut svg = String::with_capacity(num_rows * num_cols * 80);
@@ -430,6 +431,24 @@ mod tests {
         let (open, close) = (svg.find("<g opacity").unwrap(), svg.find("</g>").unwrap());
         assert!((open..close).contains(&svg.find(">faint<").unwrap()));
         assert!(svg.find(">plain<").unwrap() > close);
+    }
+
+    #[test]
+    fn image_size_is_whole_pixels() {
+        let grid = parse(b"x", 71);
+        for size in [13.0, 14.0, 15.5, 16.0] {
+            let svg = render(
+                &grid,
+                &DRACULA,
+                &SvgOptions {
+                    font_size: Some(size),
+                    ..Default::default()
+                },
+            );
+            let view_box = svg.split("viewBox=\"0 0 ").nth(1).unwrap();
+            let size = view_box.split('"').next().unwrap();
+            assert!(!size.contains('.'), "got {size}");
+        }
     }
 
     #[test]
