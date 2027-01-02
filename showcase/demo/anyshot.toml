@@ -1,0 +1,9 @@
+# The sample that the README demo runs.
+[output]
+dir = "./showcase"
+
+[[scenes]]
+type = "web"
+name = "readme"
+uri = "./README.md"
+theme = "light"

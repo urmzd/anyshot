@@ -18,26 +18,15 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/urmzd/anyshot" alt="License"></a>
 </p>
 
-## Showcase
+<p align="center">
+  <img src="showcase/demo.gif" alt="An anyshot.toml with one web scene, then anyshot run, which writes showcase/readme.png" width="80%">
+</p>
+<p align="center"><em>Recorded by anyshot, with the config in <a href="anyshot.toml">anyshot.toml</a>. The picture it makes is the first one below.</em></p>
 
-<table align="center">
-  <tr>
-    <td align="center"><strong>Web Capture</strong></td>
-    <td align="center"><strong>Terminal Capture</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="showcase/github.gif" alt="Web capture of this project's GitHub page" width="400"></td>
-    <td align="center"><img src="showcase/cli-help.gif" alt="Terminal capture of CLI help" width="400"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Local HTML</strong></td>
-    <td align="center"><strong>Markdown</strong></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="showcase/file-demo.png" alt="Local HTML file rendered via headless Chrome" width="400"></td>
-    <td align="center"><img src="showcase/markdown-demo.png" alt="Markdown rendered as styled HTML via headless Chrome" width="400"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="showcase/readme.png" alt="A Markdown file drawn in the GitHub style" width="45%"> &nbsp; <img src="showcase/website.png" alt="The Openlearn library page, captured from the live site" width="45%">
+</p>
+<p align="center"><em>A Markdown file &middot; A live website</em></p>
 
 ## Contents
 
